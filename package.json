@@ -1,0 +1,15 @@
+{
+  "name": "dock-parser-server",
+  "version": "0.1.0",
+  "private": false,
+  "type": "module",
+  "description": "Optional local MCP endpoint for extracting text from larger public Dock PDF files.",
+  "scripts": {
+    "start": "node src/main.mjs",
+    "test": "node --test",
+    "check": "node --check src/config.mjs && node --check src/dock-source.mjs && node --check src/pdf-parser.mjs && node --check src/server.mjs && node --check src/main.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -1,0 +1,25 @@
+services:
+  dock-parser-server:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      PARSER_BIND_HOST: 0.0.0.0
+      PARSER_PORT: ${PARSER_PORT:-8788}
+    ports:
+      - "127.0.0.1:${PARSER_PORT:-8788}:${PARSER_PORT:-8788}"
+    mem_limit: ${PARSER_CONTAINER_MEMORY_LIMIT:-4g}
+    cpus: ${PARSER_CONTAINER_CPUS:-2.0}
+    pids_limit: 128
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=2g,uid=1000,gid=1000
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:' + process.env.PARSER_PORT + '/healthz').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
