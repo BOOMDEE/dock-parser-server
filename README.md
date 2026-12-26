@@ -4,6 +4,12 @@ Dock Parser Server 是 Dock Files 的可选、自托管 PDF 文本解析端点�
 
 > **状态：公开 MVP 草案，尚未连接生产服务。** Dock 网站的个人服务器设置 UI 尚未发布；本仓库当前提供的是独立本地 MCP endpoint。配置上限不是已验证的文件大小承诺，真实大文件矩阵仍需在目标机器上测试。
 
+## 当前规范服务与项目边界
+
+本仓库是目前规范的自托管本地 HTTP MCP 服务实现，供用户在同机 MCP 客户端中显式调用；它只读取 Dock 上的公开 PDF，不替代 Dock 主 MCP，也未接入 Dock 生产账号、远端任务 API 或节点配对。
+
+[`BOOMDEE/dock-remote-parser`](https://github.com/BOOMDEE/dock-remote-parser) 是独立的离线 Python PDF CLI 原型，不是本服务的部署包或远端节点。两者保持独立，避免将需要访问 Dock 的网络服务与 `network_mode: none` 的本地 CLI 合并成一个容器或信任边界。未来的账号/节点配对、私有队列和 R2 短时授权仍处于 [Dock 远端解析专题](https://github.com/BOOMDEE/Dock/pull/1) 的设计阶段。
+
 ## 为什么拆成独立服务器
 
 Cloudflare Worker isolate 有 128 MiB 内存限制。Dock 的 PDF.js 5.4.394 Range 解析路径曾在一个真实 212,347,296-byte PDF 上失败，因为 `ChunkedStream` 仍会按源文件总长度分配 `Uint8Array`。扩展 Worker 数量并不会消除单个 isolate 的内存上限。
